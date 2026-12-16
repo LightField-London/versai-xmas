@@ -6,6 +6,7 @@
 <title>Santa needed a little help this year · versai</title>
 <meta name="description" content="Santa asked the versai voice concierge to sort the presents. It didn't go quite to plan.">
 <meta name="robots" content="noindex">
+<meta name="theme-color" content="#e0e0e0">
 <meta property="og:title" content="Santa needed a little help this year">
 <meta property="og:description" content="He asked the versai voice concierge to sort the presents. It didn't go quite to plan.">
 <meta property="og:image" content="https://jameslightfield.github.io/versai-xmas/share.png">
@@ -13,67 +14,36 @@
 <meta name="twitter:card" content="summary_large_image">
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
-  html,body{height:100%}
-  body{
-    background:#e0dfdf;color:#1a1a1a;
-    font-family:Helvetica,Arial,sans-serif;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;
-    min-height:100svh;padding:24px 16px calc(24px + env(safe-area-inset-bottom));gap:22px;
+  html,body{height:100%;background:#e0e0e0;overflow:hidden}
+  video{display:block;width:100vw;height:100svh;object-fit:contain;background:#e0e0e0}
+  .play{
+    position:fixed;inset:0;border:0;background:none;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    transition:opacity .3s;
   }
-  .player{
-    position:relative;
-    height:min(78svh,calc((100vw - 32px) * 16 / 9));
-    aspect-ratio:9/16;
-    border-radius:18px;overflow:hidden;background:#d4d3d3;
-    box-shadow:0 24px 60px -24px rgba(0,0,0,.35);
+  .play span{
+    width:84px;height:84px;border-radius:50%;background:#1a1a1a;
+    display:flex;align-items:center;justify-content:center;transition:transform .2s;
   }
-  video{display:block;width:100%;height:100%;object-fit:cover}
-  .overlay{
-    position:absolute;inset:0;border:0;cursor:pointer;
-    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;
-    background:rgba(224,223,223,.35);
-    font:inherit;color:#1a1a1a;transition:opacity .3s;
-  }
-  .overlay .btn{
-    display:flex;align-items:center;gap:12px;
-    background:#1a1a1a;color:#fff;border-radius:999px;
-    padding:16px 28px;font-size:17px;font-weight:700;
-    transition:transform .2s;
-  }
-  .overlay:hover .btn{transform:scale(1.04)}
-  .overlay .btn svg{width:16px;height:16px;fill:#fff}
-  .overlay small{font-size:13px;color:#4a4a4a;background:rgba(255,255,255,.7);padding:4px 10px;border-radius:999px}
-  .overlay.hidden{opacity:0;pointer-events:none}
-  footer{display:flex;flex-direction:column;align-items:center;gap:14px;text-align:center}
-  footer p{font-size:15px;line-height:22px}
-  footer img{width:220px;max-width:70vw;height:auto;display:block}
-  footer a{display:block}
+  .play:hover span{transform:scale(1.06)}
+  .play svg{width:28px;height:28px;fill:#fff;margin-left:5px}
+  .play.hidden{opacity:0;pointer-events:none}
 </style>
 </head>
 <body>
-  <div class="player">
-    <video id="v" src="santa.mp4#t=0.1" playsinline preload="metadata" aria-label="Santa chatting with the versai voice concierge"></video>
-    <button class="overlay" id="play" aria-label="Play Santa's conversation with sound">
-      <span class="btn"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg><span id="label">Watch Santa's conversation</span></span>
-      <small>1 minute · sound on</small>
-    </button>
-  </div>
-
-  <footer>
-    <p>Happy holidays,<br><strong>The versai team</strong></p>
-    <img src="VersAI_Xmas_email_logo.png" alt="versai, the v-commerce platform for luxury brands">
-  </footer>
-
+  <video id="v" src="santa.mp4#t=0.1" playsinline preload="metadata" aria-label="Santa chatting with the versai voice concierge"></video>
+  <button class="play" id="play" aria-label="Play Santa's conversation with sound">
+    <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg></span>
+  </button>
 <script>
-  const v=document.getElementById('v'),play=document.getElementById('play'),label=document.getElementById('label');
+  const v=document.getElementById('v'),play=document.getElementById('play');
   play.addEventListener('click',()=>{
     if(v.ended)v.currentTime=0;
-    v.muted=false;v.controls=true;
+    v.muted=false;
     v.play().then(()=>play.classList.add('hidden')).catch(()=>{});
   });
-  v.addEventListener('ended',()=>{
-    v.controls=false;label.textContent='Watch again';play.classList.remove('hidden');
-  });
+  v.addEventListener('click',()=>{if(!v.paused){v.pause();play.classList.remove('hidden')}});
+  v.addEventListener('ended',()=>play.classList.remove('hidden'));
 </script>
 </body>
 </html>
