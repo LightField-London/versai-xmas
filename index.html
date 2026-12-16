@@ -15,35 +15,58 @@
 <style>
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#e0e0e0;overflow:hidden}
-  video{display:block;width:100vw;height:100svh;object-fit:contain;background:#e0e0e0}
-  .play{
+  video{display:block;width:100vw;height:100svh;object-fit:contain;background:#e0e0e0;cursor:pointer}
+  /* Shown only if the browser blocked sound: tap anywhere to restart with sound */
+  .sound{
+    position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);
+    width:56px;height:56px;border-radius:50%;border:0;background:#1a1a1a;cursor:pointer;
+    display:none;align-items:center;justify-content:center;
+    animation:pulse 1.8s ease-in-out infinite;
+  }
+  .sound svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+  .muted .sound{display:flex}
+  @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.08)}}
+  /* Replay button at the end */
+  .replay{
     position:fixed;inset:0;border:0;background:none;cursor:pointer;
-    display:flex;align-items:center;justify-content:center;
-    transition:opacity .3s;
+    display:none;align-items:center;justify-content:center;
   }
-  .play span{
-    width:84px;height:84px;border-radius:50%;background:#1a1a1a;
-    display:flex;align-items:center;justify-content:center;transition:transform .2s;
-  }
-  .play:hover span{transform:scale(1.06)}
-  .play svg{width:28px;height:28px;fill:#fff;margin-left:5px}
-  .play.hidden{opacity:0;pointer-events:none}
+  .replay span{width:84px;height:84px;border-radius:50%;background:#1a1a1a;display:flex;align-items:center;justify-content:center}
+  .replay svg{width:28px;height:28px;fill:#fff;margin-left:5px}
+  .ended .replay{display:flex}
 </style>
 </head>
 <body>
-  <video id="v" src="santa.mp4#t=0.1" playsinline preload="metadata" aria-label="Santa chatting with the versai voice concierge"></video>
-  <button class="play" id="play" aria-label="Play Santa's conversation with sound">
+  <video id="v" src="santa.mp4" playsinline autoplay preload="auto" aria-label="Santa chatting with the versai voice concierge"></video>
+  <button class="sound" id="sound" aria-label="Turn sound on and play from the start">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="#fff"/><path d="m23 9-6 6M17 9l6 6"/></svg>
+  </button>
+  <button class="replay" id="replay" aria-label="Watch again">
     <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg></span>
   </button>
 <script>
-  const v=document.getElementById('v'),play=document.getElementById('play');
-  play.addEventListener('click',()=>{
-    if(v.ended)v.currentTime=0;
-    v.muted=false;
-    v.play().then(()=>play.classList.add('hidden')).catch(()=>{});
+  const v=document.getElementById('v'),b=document.body;
+
+  // 1. Try to start with sound. 2. If the browser blocks that, play muted and show the sound button.
+  v.muted=false;
+  v.play().catch(()=>{
+    v.muted=true;b.classList.add('muted');
+    v.play().catch(()=>{b.classList.add('ended')});
   });
-  v.addEventListener('click',()=>{if(!v.paused){v.pause();play.classList.remove('hidden')}});
-  v.addEventListener('ended',()=>play.classList.remove('hidden'));
+
+  // First tap anywhere while muted: restart from the beginning with sound.
+  const withSound=()=>{
+    v.currentTime=0;v.muted=false;
+    b.classList.remove('muted','ended');
+    v.play().catch(()=>{});
+  };
+  document.getElementById('sound').addEventListener('click',withSound);
+  document.getElementById('replay').addEventListener('click',withSound);
+  v.addEventListener('click',()=>{
+    if(v.muted)return withSound();
+    v.paused?v.play():v.pause();
+  });
+  v.addEventListener('ended',()=>{b.classList.remove('muted');b.classList.add('ended')});
 </script>
 </body>
 </html>
