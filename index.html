@@ -16,57 +16,49 @@
   *{box-sizing:border-box;margin:0;padding:0}
   html,body{height:100%;background:#e0e0e0;overflow:hidden}
   video{display:block;width:100vw;height:100svh;object-fit:contain;background:#e0e0e0;cursor:pointer}
-  /* Shown only if the browser blocked sound: tap anywhere to restart with sound */
-  .sound{
-    position:fixed;left:50%;bottom:calc(28px + env(safe-area-inset-bottom));transform:translateX(-50%);
-    width:56px;height:56px;border-radius:50%;border:0;background:#1a1a1a;cursor:pointer;
-    display:none;align-items:center;justify-content:center;
-    animation:pulse 1.8s ease-in-out infinite;
-  }
-  .sound svg{width:24px;height:24px;fill:none;stroke:#fff;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
-  .muted .sound{display:flex}
-  @keyframes pulse{0%,100%{transform:translateX(-50%) scale(1)}50%{transform:translateX(-50%) scale(1.08)}}
-  /* Replay button at the end */
-  .replay{
+  /* Call to action, matching the email: shown when sound autoplay is blocked, and at the end */
+  .cta{
     position:fixed;inset:0;border:0;background:none;cursor:pointer;
-    display:none;align-items:center;justify-content:center;
+    display:none;flex-direction:column;align-items:center;justify-content:flex-end;gap:10px;
+    padding-bottom:calc(16svh + env(safe-area-inset-bottom));
+    font-family:Helvetica,Arial,sans-serif;
+    animation:in .5s ease both;
   }
-  .replay span{width:84px;height:84px;border-radius:50%;background:#1a1a1a;display:flex;align-items:center;justify-content:center}
-  .replay svg{width:28px;height:28px;fill:#fff;margin-left:5px}
-  .ended .replay{display:flex}
+  .cta img{display:block;width:323px;max-width:84vw;height:auto;transition:transform .2s}
+  .cta:hover img{transform:scale(1.03)}
+  .cta small{font-size:13px;color:#7a7a7a}
+  .show-cta .cta{display:flex}
+  @keyframes in{from{opacity:0}to{opacity:1}}
 </style>
 </head>
 <body>
-  <video id="v" src="santa.mp4" playsinline autoplay preload="auto" aria-label="Santa chatting with the versai voice concierge"></video>
-  <button class="sound" id="sound" aria-label="Turn sound on and play from the start">
-    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M11 5 6 9H3v6h3l5 4z" fill="#fff"/><path d="m23 9-6 6M17 9l6 6"/></svg>
-  </button>
-  <button class="replay" id="replay" aria-label="Watch again">
-    <span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13l11-6.5z"/></svg></span>
+  <video id="v" src="santa.mp4" playsinline preload="auto" aria-label="Santa chatting with the versai voice concierge"></video>
+  <button class="cta" id="cta" aria-label="Watch Santa's conversation, 1 minute, sound on">
+    <img src="VersAI_Xmas_email_button.png" alt="">
+    <small>1 minute &middot; sound on</small>
   </button>
 <script>
-  const v=document.getElementById('v'),b=document.body;
+  const v=document.getElementById('v'),b=document.body,STILL=12; // seconds: frame shown behind the button
 
-  // 1. Try to start with sound. 2. If the browser blocks that, play muted and show the sound button.
-  v.muted=false;
-  v.play().catch(()=>{
-    v.muted=true;b.classList.add('muted');
-    v.play().catch(()=>{b.classList.add('ended')});
-  });
-
-  // First tap anywhere while muted: restart from the beginning with sound.
-  const withSound=()=>{
+  const showCta=()=>{
+    v.pause();
+    const seek=()=>{v.currentTime=STILL};
+    v.readyState>=1?seek():v.addEventListener('loadedmetadata',seek,{once:true});
+    b.classList.add('show-cta');
+  };
+  const start=()=>{
+    b.classList.remove('show-cta');
     v.currentTime=0;v.muted=false;
-    b.classList.remove('muted','ended');
     v.play().catch(()=>{});
   };
-  document.getElementById('sound').addEventListener('click',withSound);
-  document.getElementById('replay').addEventListener('click',withSound);
-  v.addEventListener('click',()=>{
-    if(v.muted)return withSound();
-    v.paused?v.play():v.pause();
-  });
-  v.addEventListener('ended',()=>{b.classList.remove('muted');b.classList.add('ended')});
+
+  // Try to start with sound straight away; if the browser blocks it, show the call to action.
+  v.muted=false;
+  v.play().catch(showCta);
+
+  document.getElementById('cta').addEventListener('click',start);
+  v.addEventListener('click',()=>{v.paused?v.play():v.pause()});
+  v.addEventListener('ended',showCta);
 </script>
 </body>
 </html>
